@@ -5,6 +5,7 @@
   <h1><%= title %></h1>
 
   <form action="/spots" method="POST">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <p>
       <label for="location">Building and specific spot</label>
       <input id="location" name="location" type="text"

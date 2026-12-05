@@ -4,10 +4,16 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
+const { randomBytes } = require('node:crypto');
+
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 
 var app = express();
+
+const session = require('express-session');
+const passport = require('passport');
+const User = require('./models/user');
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
@@ -22,6 +28,41 @@ app.use('/bootstrap', express.static(path.join(__dirname, 'node_modules', 'boots
 app.use('/@fortawesome/fontawesome-free', express.static(
   path.join(__dirname, 'node_modules', '@fortawesome', 'fontawesome-free')
 ));
+
+// Configure Passport to sign in users with their CampusQuiet email.
+passport.use(User.createStrategy());
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
+// Load the session before Passport checks who is signed in.
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false
+}));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use((req, res, next) => {
+  res.locals.currentUser = req.user || null;
+
+  if (req.method === 'GET' && !req.session.csrfToken) {
+    req.session.csrfToken = randomBytes(32).toString('hex');
+  }
+
+  res.locals.csrfToken = req.session.csrfToken;
+
+  if (req.method === 'POST') {
+    const submittedToken = req.body && req.body._csrf;
+
+    if (!req.session.csrfToken || submittedToken !== req.session.csrfToken) {
+      return res.status(403).send('Reload the form and try again.');
+    }
+  }
+
+  return next();
+});
 
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
