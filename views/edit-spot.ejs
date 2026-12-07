@@ -1,45 +1,42 @@
 <%- include partials/header.ejs %>
 <%- include partials/main_nav.ejs %>
 
-<!-- Edit page: GET /spots/<id>/edit shows this page (only when logged in),
-     the backend passes the saved spot in as "spot" so the form can be filled in -->
 <main class="container mt-4">
   <h1><%= title %></h1>
 
-  <!-- spot._id in the URL tells the backend which spot to update -->
+  <!-- Edit form filled in with the saved spot -->
   <form action="/spots/<%= spot._id %>/edit" method="POST">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <p>
-      <label for="location">Building and specific spot</label><br>
-      <input id="location" name="location" type="text" size="40"
+      <label for="location">Building and specific spot</label>
+      <input id="location" name="location" type="text"
              value="<%= spot.location %>" required>
     </p>
 
-    <!-- the if statements add "selected" to the option that is saved for this spot -->
     <p>
       <label for="noiseLevel">Noise level</label>
       <select id="noiseLevel" name="noiseLevel">
-        <option <% if (spot.noiseLevel == "Low") { %>selected<% } %>>Low</option>
-        <option <% if (spot.noiseLevel == "Medium") { %>selected<% } %>>Medium</option>
-        <option <% if (spot.noiseLevel == "High") { %>selected<% } %>>High</option>
+        <option <% if (spot.noiseLevel === 'Low') { %>selected<% } %>>Low</option>
+        <option <% if (spot.noiseLevel === 'Medium') { %>selected<% } %>>Medium</option>
+        <option <% if (spot.noiseLevel === 'High') { %>selected<% } %>>High</option>
       </select>
     </p>
 
     <p>
       <label for="crowdLevel">Crowd level</label>
       <select id="crowdLevel" name="crowdLevel">
-        <option <% if (spot.crowdLevel == "Low") { %>selected<% } %>>Low</option>
-        <option <% if (spot.crowdLevel == "Medium") { %>selected<% } %>>Medium</option>
-        <option <% if (spot.crowdLevel == "High") { %>selected<% } %>>High</option>
+        <option <% if (spot.crowdLevel === 'Low') { %>selected<% } %>>Low</option>
+        <option <% if (spot.crowdLevel === 'Medium') { %>selected<% } %>>Medium</option>
+        <option <% if (spot.crowdLevel === 'High') { %>selected<% } %>>High</option>
       </select>
     </p>
 
     <p>
       <label for="powerOutlets">Power outlets</label>
       <select id="powerOutlets" name="powerOutlets">
-        <option <% if (spot.powerOutlets == "None") { %>selected<% } %>>None</option>
-        <option <% if (spot.powerOutlets == "Some") { %>selected<% } %>>Some</option>
-        <option <% if (spot.powerOutlets == "Lots") { %>selected<% } %>>Lots</option>
+        <option <% if (spot.powerOutlets === 'None') { %>selected<% } %>>None</option>
+        <option <% if (spot.powerOutlets === 'Some') { %>selected<% } %>>Some</option>
+        <option <% if (spot.powerOutlets === 'Lots') { %>selected<% } %>>Lots</option>
       </select>
     </p>
 
@@ -47,11 +44,10 @@
     <a href="/home">Back to home</a>
   </form>
 
-  <hr>
+  <br>
 
-  <!-- Delete: a separate form that sends POST /spots/<id>/delete (also only works when logged in) -->
-  <form action="/spots/<%= spot._id %>/delete" method="POST"
-        onsubmit="return confirm('Delete this study spot?');">
+  <!-- Delete button for this spot -->
+  <form action="/spots/<%= spot._id %>/delete" method="POST">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <button type="submit" class="btn btn-danger">Delete Study Spot</button>
   </form>

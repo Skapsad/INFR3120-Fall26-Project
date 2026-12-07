@@ -1,31 +1,28 @@
 <%- include partials/header.ejs %>
 <%- include partials/main_nav.ejs %>
 
-<!-- Register page: GET /users/register shows this page, the form sends to POST /users/register -->
 <main class="container mt-4">
   <h1><%= title %></h1>
-  <p>Make an account so you can edit and delete study spots.</p>
 
-  <!-- the error message from the backend (email taken, password too short etc) is shown here -->
-  <div id="message" class="alert alert-danger d-none"></div>
-
+  <!-- Register form -->
   <form id="registerForm" action="/users/register" method="POST">
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <p>
-      <label for="email">Email</label><br>
-      <input id="email" name="email" type="email" size="40" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required>
     </p>
 
     <p>
-      <!-- the backend needs at least 15 characters, minlength checks it before sending -->
-      <label for="password">Password (at least 15 characters)</label><br>
-      <input id="password" name="password" type="password" size="40" minlength="15" required>
+      <label for="password">Password (at least 15 characters)</label>
+      <input id="password" name="password" type="password" minlength="15" required>
     </p>
 
     <p>
-      <label for="confirmPassword">Confirm Password</label><br>
-      <input id="confirmPassword" type="password" size="40" minlength="15" required>
+      <label for="confirmPassword">Confirm password</label>
+      <input id="confirmPassword" type="password" minlength="15" required>
     </p>
+
+    <p id="message" class="text-danger"></p>
 
     <button type="submit" class="btn btn-primary">Register</button>
     <a href="/users/login">Already have an account? Login</a>
@@ -33,38 +30,36 @@
 </main>
 
 <script>
-  // The register route sends back JSON, so the form is sent with fetch.
-  // If the account is made it goes to the login page, if not it shows the message.
-  const registerForm = document.getElementById('registerForm');
-  const message = document.getElementById('message');
-
-  registerForm.addEventListener('submit', async function (event) {
+  // The register route replies with JSON, so the form is sent with fetch instead of reloading the page.
+  async function submitRegister(event) {
     event.preventDefault();
 
-    // check both passwords match before sending (confirmPassword has no name so it isn't sent)
-    if (document.getElementById('password').value !== document.getElementById('confirmPassword').value) {
+    const form = document.getElementById('registerForm');
+    const message = document.getElementById('message');
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (password !== confirmPassword) {
       message.textContent = 'The passwords do not match.';
-      message.classList.remove('d-none');
       return;
     }
 
-    const formData = new URLSearchParams(new FormData(registerForm));
-
     const response = await fetch('/users/register', {
       method: 'POST',
-      body: formData
+      body: new URLSearchParams(new FormData(form))
     });
 
-    // 201 means the account was saved in MongoDB
+    // 201 means the account was saved, so the user can log in now.
     if (response.status === 201) {
       window.location.href = '/users/login';
       return;
     }
 
     const data = await response.json().catch(function () { return {}; });
-    message.textContent = data.message || 'Something went wrong, reload the page and try again.';
-    message.classList.remove('d-none');
-  });
+    message.textContent = data.message || 'Reload the page and try again.';
+  }
+
+  document.getElementById('registerForm').addEventListener('submit', submitRegister);
 </script>
 
 <%- include partials/footer.ejs %>

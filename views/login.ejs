@@ -1,47 +1,40 @@
 <%- include partials/header.ejs %>
 <%- include partials/main_nav.ejs %>
 
-<!-- Login page: GET /users/login shows this page, the form sends to POST /users/login -->
 <main class="container mt-4">
   <h1><%= title %></h1>
-  <p>Log in to edit or delete study spots.</p>
 
-  <!-- the login message (wrong password etc) is shown here -->
-  <div id="message" class="alert alert-danger d-none"></div>
-
+  <!-- Login form -->
   <form id="loginForm" action="/users/login" method="POST">
-    <!-- the backend checks this token on every POST so other sites can't send forms for you -->
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <p>
-      <label for="email">Email</label><br>
-      <input id="email" name="email" type="email" size="40" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required>
     </p>
 
     <p>
-      <label for="password">Password</label><br>
-      <input id="password" name="password" type="password" size="40" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required>
     </p>
 
+    <p id="message" class="text-danger"></p>
+
     <button type="submit" class="btn btn-primary">Login</button>
-    <a href="/users/register">Don't have an account? Register</a>
+    <a href="/users/register">Create an account</a>
   </form>
 </main>
 
 <script>
-  // The login route sends back JSON instead of a new page, so the form is sent with fetch.
-  // If the login works it goes to the home page, if not it shows the message from the backend.
-  const loginForm = document.getElementById('loginForm');
-  const message = document.getElementById('message');
-
-  loginForm.addEventListener('submit', async function (event) {
+  // The login route replies with JSON, so the form is sent with fetch instead of reloading the page.
+  async function submitLogin(event) {
     event.preventDefault();
 
-    // turn the form fields (email, password, _csrf) into the same format a normal form sends
-    const formData = new URLSearchParams(new FormData(loginForm));
+    const form = document.getElementById('loginForm');
+    const message = document.getElementById('message');
 
     const response = await fetch('/users/login', {
       method: 'POST',
-      body: formData
+      body: new URLSearchParams(new FormData(form))
     });
 
     if (response.ok) {
@@ -49,15 +42,17 @@
       return;
     }
 
-    // 401 means the email or password is wrong, other errors come back with a message
+    // Passport sends 401 when the email or password is wrong.
     if (response.status === 401) {
       message.textContent = 'Wrong email or password.';
-    } else {
-      const data = await response.json().catch(function () { return {}; });
-      message.textContent = data.message || 'Something went wrong, reload the page and try again.';
+      return;
     }
-    message.classList.remove('d-none');
-  });
+
+    const data = await response.json().catch(function () { return {}; });
+    message.textContent = data.message || 'Reload the page and try again.';
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', submitLogin);
 </script>
 
 <%- include partials/footer.ejs %>
