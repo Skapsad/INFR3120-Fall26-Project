@@ -1,6 +1,6 @@
 # CampusQuiet
 
-INFR3120 Fall 2026 - Project Part 1
+INFR3120 Fall 2026 - Project Part 2 (Final Release)
 
 GitHub: https://github.com/Skapsad/INFR3120-Fall26-Project
 
@@ -12,38 +12,55 @@ CampusQuiet is a website for students to find a place to study on campus. During
 
 The website uses information from students who are already at a study spot. A student at a spot can report it with the Report a Study Spot form by entering the location, noise level, crowd level and power outlets. Noise level and crowd level are Low, Medium or High and power outlets are None, Some or Lots. The reports are shown in a table on the home page so other students can check which spots are good to study at before going there. Each report is removed from the table after one hour, meaning the table only shows recent information.
 
-For Part 1 we made the home page with the site name and our logo, the Report a Study Spot button and form for adding a spot and the table that shows all the reported spots. The website is made with Node.js, Express and EJS and is deployed to the cloud. For the next parts we want to save the reports in MongoDB, add edit and delete for the spots and add filtering by building.
+For Part 1 we made the home page, the Report a Study Spot form and the table. For Part 2 the reports and user accounts are saved in MongoDB Atlas, students can register and login, and only logged in users can edit or delete a spot.
 
 ## Group Contributions
 
 We worked on our own branch and committed from our Github accounts to the shared project repository.
 
-Iqra Noor - Frontend. Made the landing page with the site name, the CampusQuiet logo, the navbar and footer, the Report a Study Spot button, the study spot table and the CSS styling.
+Iqra Noor - Frontend and deployment. Made the landing page with the site name, the CampusQuiet logo, the navbar and footer, the Report a Study Spot button, the study spot table and the CSS styling. For Part 2 she deployed the site to Render and connected it to the MongoDB Atlas database.
 
-Abdullah Qaiser - Backend. Set up the Express backend and connected it to the frontend, made the Report a Study Spot page and its routes, the checking of the form and the Time Left countdown that removes reports from the table after one hour.
+Abdullah Qaiser - Backend. Set up the Express backend and connected it to the frontend, made the Report a Study Spot page and its routes and the Time Left countdown. For Part 2 he connected the site to MongoDB, made the User and Spot models, the login, register and logout routes with Passport, the edit and delete routes that need a login, and the CSRF token check on forms.
 
-Krutarth Joshi - Documentation and deployment. Wrote the project description, contribution section, README.md file and deployment to the cloud.
+Krutarth Joshi - Account and edit pages and documentation. Made the Login and Register pages (including sending the forms to the backend and showing its error messages) and the Edit Study Spot page with the Delete button, and wrote the README. In Part 1 he wrote the project documentation and deployed the first release.
 
 ## Features
 
 - Home page with the site name and our logo (/home)
-- Table of all reported study spots (/home)     
+- Table of all reported study spots, saved in MongoDB Atlas (/home)
 - Report a Study Spot form (/spots/add)
-- Reports are removed from the table after one hour
-- Time Left column on the table that counts down for each spot and the row is removed when it hits zero
-- The form is checked when it is sent, if the location is empty or an option is not valid an error message is shown
-
-For Part 1 the spots are kept in the app memory and they reset when the server restarts.
+- Register page, the account is saved in MongoDB and the password is stored hashed, not as plain text (/users/register)
+- Login page (/users/login) and Logout
+- Edit Study Spot page with a Delete button, both only work when you are logged in (/spots/id/edit)
+- If you go to an edit page when you are not logged in it sends you to the login page
+- Reports are removed after one hour, MongoDB deletes them on its own using the expiresAt date
+- Time Left column on the table that counts down for each spot
+- Forms are checked when they are sent and show an error message if something is wrong
+- Every form has a hidden CSRF token so other websites can't send forms to our site
 
 ## How to Run
 
 1. Clone the repo and open it in VS Code
 2. Run npm install
-3. Run npm start
-4. Go to http://localhost:3000/home
+3. Make a file called .env in the main folder with these two lines:
+   - MONGODB_URI= your MongoDB Atlas connection string
+   - SESSION_SECRET= any long random text
+4. Run npm start
+5. Go to http://localhost:3000/home
+
+The .env file is in .gitignore so the database password is not uploaded to GitHub.
+
+## Deployment
+
+- Website and backend: Render web service, deployed from GitHub with npm install as the build command and npm start as the start command
+- Database: MongoDB Atlas (free cluster), the users and spots collections are in the campusquiet database
+- MONGODB_URI and SESSION_SECRET are added as environment variables on Render instead of being in the code
 
 ## Code Sources
 
-- Professor's INFR3120 CRUD Part-1 starter code from the lectures
-- Bootstrap and Font Awesome (installed with npm in the starter code)
+- Professor's INFR3120 CRUD starter code from the lectures
+- Bootstrap and Font Awesome (installed with npm)
+- Passport and passport-local-mongoose for login and register (npm packages, https://www.passportjs.org)
+- Mongoose for MongoDB (npm package, https://mongoosejs.com)
+- express-session and dotenv (npm packages)
 - The CampusQuiet logo is our own design
