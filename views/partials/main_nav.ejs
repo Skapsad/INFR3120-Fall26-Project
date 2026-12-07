@@ -4,7 +4,7 @@
 <a class="navbar-brand" href="/">
     <img src="/Asset/images/logo.png" width="50" height="50" alt="CampusQuiet Logo">
     CampusQuiet
-</a>              <ul class="navbar-nav ms-auto">
+</a>              <ul class="navbar-nav ms-auto flex-row align-items-center gap-3">
                 <li class="nav-item">
                   <% if (title=="Home") { %>
                       <a class="nav-link active" aria-current="page" href="/home"><i class="fa-solid fa-house"></i> Home</a>
@@ -12,6 +12,18 @@
                     <a class="nav-link" aria-current="page" href="/home"><i class="fa-solid fa-house"></i> Home</a>
                   <% } %>  
                   </li>
+                  <% if (currentUser) { %>
+    <li class="nav-item">
+        <form action="/users/logout" method="POST">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-outline-light">Logout</button>
+        </form>
+    </li>
+<% } else { %>
+    <li class="nav-item">
+        <a class="nav-link" href="/users/login">Login</a>
+    </li>
+<% } %>
                 </ul>
             </div>
         </div>

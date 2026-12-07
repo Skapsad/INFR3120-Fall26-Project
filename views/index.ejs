@@ -1,33 +1,33 @@
 <%- include partials/header.ejs %>
 <%- include partials/main_nav.ejs %>
 
-<main class="container">
-<h1>Find Your Quiet Study Spot</h1>
+<main class="container mt-4"><h1>Find Your Quiet Study Spot</h1>
 <p>Find suitable places on campus to study based on noise levels, crowd levels and power outlet availability.</p>
 <!-- Button to report a study spot -->
-<a class="btn btn-primary" href="/spots/add">Report a Study Spot</a>
-<br>
-<br>
+<a class="btn btn-primary mb-4" href="/spots/add">Report a Study Spot</a>
 <!-- Study spot listing -->
 <h2>Available Study Spots</h2>
 
-<table class="table table-bordered table-striped table-hover">
-    <!-- Header Row -->
-    <tr>
-        <th class="text-center col-3">Location</th>
-        <th class="text-center col-3">Noise Level</th>
-        <th class="text-center col-3">Crowd Level</th>
-        <th class="text-center col-3">Power Outlets</th>
-        <th class="text-center col-3">Time Left</th>
-    </tr>
+<div class="table-responsive">
+<table class="table table-bordered table-striped table-hover align-middle">
+    <tr class="table-dark">
+        <th class="text-center">Location</th>
+        <th class="text-center">Noise Level</th>
+        <th class="text-center">Crowd Level</th>
+        <th class="text-center">Power Outlets</th>
+        <th class="text-center">Time Left</th>
+<% if (currentUser) { %>
+    <th class="text-center">Actions</th>
+<% } %>
+</tr>
 
     <!-- Display each study spot record -->
     <% for(let count=0;count<Spotlist.length;count++) { %>
         <tr>
-            <td class="text-center col-3"><%= Spotlist[count].location %></td>
-            <td class="text-center col-3"><%= Spotlist[count].noiseLevel %></td>
-            <td class="text-center col-3"><%= Spotlist[count].crowdLevel %></td>
-            <td class="text-center col-3"><%= Spotlist[count].powerOutlets %></td>
+            <td class="text-center"><%= Spotlist[count].location %></td>
+            <td class="text-center"><%= Spotlist[count].noiseLevel %></td>
+            <td class="text-center"><%= Spotlist[count].crowdLevel %></td>
+            <td class="text-center"><%= Spotlist[count].powerOutlets %></td>
             <td class="text-center">
               <% if (Spotlist[count].expiresAt) { %>
                 <span class="spot-countdown"
@@ -36,9 +36,15 @@
                 -
               <% } %>
             </td>
-        </tr>
+<% if (currentUser) { %>
+    <td class="text-center">
+        <a href="/spots/<%= Spotlist[count]._id %>/edit" class="btn btn-primary">Edit</a>
+    </td>
+<% } %>
+</tr>
     <% } %>
 </table>
+</div>
 </main>
 
 <script>
