@@ -1,0 +1,63 @@
+<%- include partials/header.ejs %>
+<%- include partials/main_nav.ejs %>
+
+<!-- Login page: GET /users/login shows this page, the form sends to POST /users/login -->
+<main class="container mt-4">
+  <h1><%= title %></h1>
+  <p>Log in to edit or delete study spots.</p>
+
+  <!-- the login message (wrong password etc) is shown here -->
+  <div id="message" class="alert alert-danger d-none"></div>
+
+  <form id="loginForm" action="/users/login" method="POST">
+    <!-- the backend checks this token on every POST so other sites can't send forms for you -->
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <p>
+      <label for="email">Email</label><br>
+      <input id="email" name="email" type="email" size="40" required>
+    </p>
+
+    <p>
+      <label for="password">Password</label><br>
+      <input id="password" name="password" type="password" size="40" required>
+    </p>
+
+    <button type="submit" class="btn btn-primary">Login</button>
+    <a href="/users/register">Don't have an account? Register</a>
+  </form>
+</main>
+
+<script>
+  // The login route sends back JSON instead of a new page, so the form is sent with fetch.
+  // If the login works it goes to the home page, if not it shows the message from the backend.
+  const loginForm = document.getElementById('loginForm');
+  const message = document.getElementById('message');
+
+  loginForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    // turn the form fields (email, password, _csrf) into the same format a normal form sends
+    const formData = new URLSearchParams(new FormData(loginForm));
+
+    const response = await fetch('/users/login', {
+      method: 'POST',
+      body: formData
+    });
+
+    if (response.ok) {
+      window.location.href = '/home';
+      return;
+    }
+
+    // 401 means the email or password is wrong, other errors come back with a message
+    if (response.status === 401) {
+      message.textContent = 'Wrong email or password.';
+    } else {
+      const data = await response.json().catch(function () { return {}; });
+      message.textContent = data.message || 'Something went wrong, reload the page and try again.';
+    }
+    message.classList.remove('d-none');
+  });
+</script>
+
+<%- include partials/footer.ejs %>
