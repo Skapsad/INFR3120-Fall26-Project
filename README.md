@@ -4,7 +4,7 @@ INFR3120 Fall 2026 - Project Part 2 (Final Release)
 
 GitHub: https://github.com/Skapsad/INFR3120-Fall26-Project
 
-Website: https://campusquiet.onrender.com
+Website: https://campusquiet-part2.onrender.com
 
 ## Project Idea
 
@@ -18,7 +18,7 @@ For Part 1 we made the home page, the Report a Study Spot form and the table. Fo
 
 We worked on our own branch and committed from our Github accounts to the shared project repository.
 
-Iqra Noor - Frontend and deployment. Made the landing page with the site name, the CampusQuiet logo, the navbar and footer, the Report a Study Spot button, the study spot table and the CSS styling. For Part 2 she deployed the site to Render and connected it to the MongoDB Atlas database.
+Iqra Noor - Frontend and deployment. Made the landing page with the site name, the CampusQuiet logo, the navbar and footer, the Report a Study Spot button, the study spot table and the CSS styling. For Part 2 she improved the homepage layout, table responsiveness, navbar, footer and CSS styling. She added Login and Logout navigation based on the user's login status and connected the Edit button to the existing study spot functionality. She also configured MongoDB Atlas for local testing and tested the website's functionality. She also merged the branches, deployed the final website on Render and verified its functionality with MongoDB Atlas.
 
 Abdullah Qaiser - Backend. Set up the Express backend and connected it to the frontend, made the Report a Study Spot page and its routes and the Time Left countdown. For Part 2 he connected the site to MongoDB, made the User and Spot models, the login, register and logout routes with Passport, the edit and delete routes that need a login, and the CSRF token check on forms.
 
@@ -52,7 +52,7 @@ The .env file is in .gitignore so the database password is not uploaded to GitHu
 
 ## Deployment
 
-- Website and backend: Render web service, deployed from GitHub with npm install as the build command and npm start as the start command
+- Website and backend: Render web service, deployed from the main branch on GitHub with npm ci as the build command and npm start as the start command.
 - Database: MongoDB Atlas (free cluster), the users and spots collections are in the campusquiet database
 - MONGODB_URI and SESSION_SECRET are added as environment variables on Render instead of being in the code
 
